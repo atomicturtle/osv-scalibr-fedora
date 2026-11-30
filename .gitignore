@@ -2,6 +2,9 @@
 *.rpm
 osv-scalibr-*.tar.gz
 osv-scalibr-*-vendor.tar.bz2
+SOURCES/osv-scalibr-*.tar.gz
+SOURCES/osv-scalibr-*-vendor.tar.bz2
+out/
 fedora-review-out/
 rpms/
 SRPMS/
