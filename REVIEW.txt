@@ -1,7 +1,7 @@
 Review Request: osv-scalibr - OSV Software Composition Analysis Library CLI (SCALIBR)
 
-Spec URL: REPLACE_ME
-SRPM URL: REPLACE_ME
+Spec URL: https://raw.githubusercontent.com/atomicturtle/osv-scalibr-fedora/main/osv-scalibr.spec
+SRPM URL: https://github.com/atomicturtle/osv-scalibr-fedora/releases/download/v0.5.4-1/osv-scalibr-0.5.4-1.fc45.src.rpm
 Description:
 OSV-SCALIBR (Software Composition Analysis Library) is an extensible library
 and CLI for extracting software inventory, detecting known vulnerabilities,
