@@ -1,0 +1,23 @@
+Review Request: osv-scalibr - OSV Software Composition Analysis Library CLI (SCALIBR)
+
+Spec URL: REPLACE_ME
+SRPM URL: REPLACE_ME
+Description:
+OSV-SCALIBR (Software Composition Analysis Library) is an extensible library
+and CLI for extracting software inventory, detecting known vulnerabilities,
+and generating SBOMs from filesystems and container images.
+
+This package provides the scalibr CLI with Go dependencies vendored via
+go-vendor-tools.
+
+Fedora Account System Username: atomicrocketturtle
+
+Notes for reviewer:
+- First package for this FAS account; please block FE-NEEDSPONSOR.
+- Patch0 is https://github.com/google/osv-scalibr/pull/2686 (still open upstream).
+  Without it, Rocky Linux inventory is emitted as bare "Rocky Linux" and can
+  match advisories for the wrong major. Will drop the patch when upstream merges.
+- %check is disabled by default (large suite); ecosystem unit tests can be
+  enabled with --with=check.
+- Owncast review https://bugzilla.redhat.com/show_bug.cgi?id=2293139 is a
+  prior stalled attempt; this is a separate package.

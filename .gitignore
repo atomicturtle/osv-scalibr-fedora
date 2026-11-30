@@ -1,0 +1,11 @@
+*.src.rpm
+*.rpm
+osv-scalibr-*.tar.gz
+osv-scalibr-*-vendor.tar.bz2
+fedora-review-out/
+rpms/
+SRPMS/
+BUILD/
+BUILDROOT/
+SOURCES/tmp-lic.spec
+*.swp

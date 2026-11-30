@@ -1,0 +1,82 @@
+From 5d4a35a5ca14f50de444aea0671ddb9b6d9b2947 Mon Sep 17 00:00:00 2001
+From: "Scott R. Shinn" <scott@atomicorp.com>
+Date: Thu, 19 Nov 2026 16:46:26 -0500
+Subject: [PATCH] Include Rocky Linux major version in OSV ecosystem mapping.
+
+Bare "Rocky Linux" inventory matched every Rocky Linux:N advisory via
+Parsed.Equal suffix short-circuit, causing cross-major false positives.
+---
+ .../filesystem/os/ecosystem/ecosystem.go      |  7 +++-
+ .../filesystem/os/ecosystem/ecosystem_test.go | 36 ++++++++++++++++++-
+ 2 files changed, 41 insertions(+), 2 deletions(-)
+
+diff --git a/extractor/filesystem/os/ecosystem/ecosystem.go b/extractor/filesystem/os/ecosystem/ecosystem.go
+index 3ec5ca12c..a716c61b0 100644
+--- a/extractor/filesystem/os/ecosystem/ecosystem.go
++++ b/extractor/filesystem/os/ecosystem/ecosystem.go
+@@ -90,7 +90,12 @@ func MakeEcosystem(metadata any) osvecosystem.Parsed {
+ 			return osvecosystem.Parsed{Ecosystem: osvconstants.EcosystemRedHat, Suffix: suffix}
+ 		}
+ 		if m.OSID == "rocky" {
+-			return osvecosystem.FromEcosystem(osvconstants.EcosystemRockyLinux)
++			// OSV.dev keys RLSA advisories by major version only (e.g. "Rocky Linux:8").
++			// VERSION_ID in /etc/os-release is a full point release (e.g. "8.10"),
++			// so trim to the major version only. A bare major such as "8" is returned
++			// unchanged by strings.Cut (found=false, before=full string).
++			majorVersion, _, _ := strings.Cut(m.OSVersionID, ".")
++			return osvecosystem.Parsed{Ecosystem: osvconstants.EcosystemRockyLinux, Suffix: majorVersion}
+ 		}
+ 		if m.OSID == "openEuler" {
+ 			return osvecosystem.Parsed{Ecosystem: osvconstants.EcosystemOpenEuler, Suffix: m.OpenEulerEcosystemSuffix()}
+diff --git a/extractor/filesystem/os/ecosystem/ecosystem_test.go b/extractor/filesystem/os/ecosystem/ecosystem_test.go
+index 28cebbcf7..9952cc3ed 100644
+--- a/extractor/filesystem/os/ecosystem/ecosystem_test.go
++++ b/extractor/filesystem/os/ecosystem/ecosystem_test.go
+@@ -332,12 +332,46 @@ func TestEcosystemRPM(t *testing.T) {
+ 			want: "Red Hat:enterprise_linux:9::baseos",
+ 		},
+ 		{
+-			desc: "rocky",
++			desc: "rocky_no_version",
+ 			metadata: &rpmmeta.Metadata{
+ 				OSID: "rocky",
+ 			},
+ 			want: "Rocky Linux",
+ 		},
++		{
++			desc: "rocky_8",
++			metadata: &rpmmeta.Metadata{
++				OSID:        "rocky",
++				OSVersionID: "8",
++			},
++			want: "Rocky Linux:8",
++		},
++		{
++			// Real VERSION_ID from rockylinux:8 docker image is "8.10" not "8".
++			// OSV.dev RLSA advisories use "Rocky Linux:8" (major only).
++			desc: "rocky_8_point_release",
++			metadata: &rpmmeta.Metadata{
++				OSID:        "rocky",
++				OSVersionID: "8.10",
++			},
++			want: "Rocky Linux:8",
++		},
++		{
++			desc: "rocky_9",
++			metadata: &rpmmeta.Metadata{
++				OSID:        "rocky",
++				OSVersionID: "9",
++			},
++			want: "Rocky Linux:9",
++		},
++		{
++			desc: "rocky_9_point_release",
++			metadata: &rpmmeta.Metadata{
++				OSID:        "rocky",
++				OSVersionID: "9.5",
++			},
++			want: "Rocky Linux:9",
++		},
+ 		{
+ 			desc: "openEuler_base_version_from_pretty_name",
+ 			metadata: &rpmmeta.Metadata{
